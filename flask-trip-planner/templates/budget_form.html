@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Budget Planner</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label>Itinerary</label>
+        <select name="itinerary_id" class="form-select" required>
+            {% for it in itineraries %}
+            <option value="{{ it['id'] }}">{{ it['name'] }} (ID: {{ it['id'] }})</option>
+            {% else %}
+            <option value="" disabled>No itineraries found. Please plan one first.</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Category</label>
+        <input type="text" name="category" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>Amount</label>
+        <input type="number" name="amount" class="form-control" step="0.01" required>
+    </div>
+    <div class="mb-3">
+        <label>Currency</label>
+        <input type="text" name="currency" class="form-control" value="USD" maxlength="4" required>
+    </div>
+    <button type="submit" class="btn btn-primary" {% if not itineraries %}disabled{% endif %}>Add Expense</button>
+    {% if not itineraries %}
+    <small class="text-white d-block mt-2">You need to plan an itinerary first to track expenses against it.</small>
+    {% endif %}
+</form>
+
+<h3 class="text-white mt-5">Expense History</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Itinerary</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Currency</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for exp in expenses %}
+        <tr>
+            <td>{{ exp['itinerary_id'] }}</td>
+            <td>{{ exp['category'] }}</td>
+            <td>{{ "%.2f" | format(exp['amount']) }}</td>
+            <td>{{ exp['currency'] }}</td>
+            <td>{{ exp['date'] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<h4 class="text-white">Total Tracked (USD): <span class="badge bg-success">${{ total }}</span></h4>
+<small class="text-white d-block">Note: The total only includes amounts stored in USD currency.</small>
+{% endblock %}

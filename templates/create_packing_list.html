@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Create Packing List{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-magic"></i> Create Smart Packing List</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb"></i>
+                        <strong>AI-Powered Suggestions!</strong> We'll analyze your destination, weather forecast, trip type, and duration to create a personalized packing list.
+                    </div>
+
+                    <form method="POST" action="{{ url_for('create_packing_list') }}">
+                        
+                        <!-- Option 1: Link to existing itinerary -->
+                        {% if itineraries %}
+                        <div class="mb-4">
+                            <label class="form-label"><i class="fas fa-link"></i> Link to Existing Itinerary (Optional)</label>
+                            <select class="form-select" name="itinerary_id" id="itinerarySelect">
+                                <option value="">Create standalone packing list</option>
+                                {% for itin in itineraries %}
+                                <option value="{{ itin.id }}" 
+                                        data-destination="{{ itin.destination }}"
+                                        data-days="{{ itin.days }}">
+                                    {{ itin.destination }} - {{ itin.days }} days
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">
+                                Select an existing trip to auto-fill details
+                            </small>
+                        </div>
+                        <hr>
+                        {% endif %}
+
+                        <!-- Destination -->
+                        <div class="mb-3">
+                            <label for="destination" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Destination *
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="destination" 
+                                   name="destination" 
+                                   placeholder="e.g., Paris, Bali, Swiss Alps" 
+                                   required>
+                            <small class="form-text text-muted">
+                                City, country, or region name
+                            </small>
+                        </div>
+
+                        <!-- Trip Type -->
+                        <div class="mb-3">
+                            <label for="trip_type" class="form-label">
+                                <i class="fas fa-hiking"></i> Trip Type *
+                            </label>
+                            <select class="form-select" id="trip_type" name="trip_type" required>
+                                <option value="">Select trip type...</option>
+                                <option value="beach">🏖️ Beach / Tropical</option>
+                                <option value="city">🏙️ City / Urban</option>
+                                <option value="mountain">⛰️ Mountain / Hiking</option>
+                                <option value="adventure">🏕️ Adventure / Camping</option>
+                                <option value="heritage">🏛️ Heritage / Cultural</option>
+                                <option value="history">📜 Historical</option>
+                            </select>
+                            <small class="form-text text-muted">
+                                This affects what items are suggested
+                            </small>
+                        </div>
+
+                        <!-- Dates -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="start_date" class="form-label">
+                                    <i class="fas fa-calendar-alt"></i> Start Date *
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="start_date" 
+                                       name="start_date" 
+                                       min="{{ now.strftime('%Y-%m-%d') }}"
+                                       required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="end_date" class="form-label">
+                                    <i class="fas fa-calendar-check"></i> End Date *
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="end_date" 
+                                       name="end_date" 
+                                       min="{{ now.strftime('%Y-%m-%d') }}"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Trip Duration Display -->
+                        <div class="alert alert-light mb-3" id="durationDisplay" style="display: none;">
+                            <i class="fas fa-clock"></i> Trip Duration: <strong id="durationText">-</strong>
+                        </div>
+
+                        <!-- Weather Info Alert -->
+                        <div class="alert alert-warning">
+                            <i class="fas fa-cloud-sun"></i>
+                            <strong>Weather Forecast:</strong> We'll fetch the weather forecast for your destination and suggest appropriate clothing and gear!
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-magic"></i> Generate Smart Packing List
+                            </button>
+                            <a href="{{ url_for('packing_lists') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Lists
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Info Cards -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-brain fa-2x text-primary mb-2"></i>
+                            <h6>AI-Powered</h6>
+                            <small class="text-muted">Smart suggestions based on your trip</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-cloud-sun fa-2x text-warning mb-2"></i>
+                            <h6>Weather-Aware</h6>
+                            <small class="text-muted">Adapts to destination weather</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-check-double fa-2x text-success mb-2"></i>
+                            <h6>Checklist Ready</h6>
+                            <small class="text-muted">Check off items as you pack</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-fill from itinerary selection
+document.getElementById('itinerarySelect')?.addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    if (selectedOption.value) {
+        document.getElementById('destination').value = selectedOption.dataset.destination || '';
+    }
+});
+
+// Calculate trip duration
+function calculateDuration() {
+    const startDate = document.getElementById('start_date').value;
+    const endDate = document.getElementById('end_date').value;
+    
+    if (startDate && endDate) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        const diffTime = Math.abs(end - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        
+        if (diffDays > 0 && end >= start) {
+            document.getElementById('durationDisplay').style.display = 'block';
+            document.getElementById('durationText').textContent = diffDays + ' day' + (diffDays > 1 ? 's' : '');
+        } else {
+            document.getElementById('durationDisplay').style.display = 'none';
+            if (end < start) {
+                alert('End date must be after start date!');
+            }
+        }
+    }
+}
+
+document.getElementById('start_date').addEventListener('change', calculateDuration);
+document.getElementById('end_date').addEventListener('change', calculateDuration);
+
+// Set min end date when start date changes
+document.getElementById('start_date').addEventListener('change', function() {
+    document.getElementById('end_date').min = this.value;
+});
+</script>
+{% endblock %}

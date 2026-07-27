@@ -1,0 +1,20 @@
+<!-- templates/plan_form.html -->
+{% extends 'base.html' %}
+{% block content %}
+<h2>Plan Itinerary</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label>Destination</label>
+        <select name="destination_id" class="form-select">
+            {% for dest in destinations %}
+            <option value="{{ dest['id'] }}">{{ dest['name'] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Days</label>
+        <input type="number" name="days" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Plan</button>
+</form>
+{% endblock %}

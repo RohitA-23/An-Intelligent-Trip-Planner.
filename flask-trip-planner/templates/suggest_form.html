@@ -1,0 +1,16 @@
+<!-- templates/suggest_form.html -->
+{% extends 'base.html' %}
+{% block content %}
+<h2>Suggest Destinations</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label>Preferences (e.g., beach, adventure)</label>
+        <input type="text" name="preferences" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>Budget (low, medium, high)</label>
+        <input type="text" name="budget" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Suggest</button>
+</form>
+{% endblock %}

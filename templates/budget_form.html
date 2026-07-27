@@ -1,0 +1,48 @@
+<!-- templates/budget_form.html -->
+{% extends 'base.html' %}
+{% block content %}
+<h2>Budget Planner</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label>Itinerary</label>
+        <select name="itinerary_id" class="form-select">
+            {% for it in itineraries %}
+            <option value="{{ it['id'] }}">Itinerary #{{ it['id'] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label>Category</label>
+        <input type="text" name="category" class="form-control">
+    </div>
+    <div class="mb-3">
+        <label>Amount</label>
+        <input type="number" name="amount" class="form-control">
+    </div>
+    <div class="mb-3">
+        <label>Currency</label>
+        <input type="text" name="currency" class="form-control" value="USD">
+    </div>
+    <button type="submit" class="btn btn-primary">Add Expense</button>
+</form>
+<h3>Expenses</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th>Amount (USD)</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for exp in expenses %}
+        <tr>
+            <td>{{ exp['category'] }}</td>
+            <td>{{ exp['amount'] }}</td>
+            <td>{{ exp['date'] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p>Total: ${{ total }}</p>
+{% endblock %}

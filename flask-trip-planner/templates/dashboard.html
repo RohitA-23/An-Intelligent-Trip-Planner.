@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-content">
+    <h2 class="mb-4">Welcome Back, {{ current_user.username }}!</h2>
+    <p class="text-white text-center lead mb-5">Start planning your next adventure or get inspired by the world's most beautiful destinations.</p>
+
+    <h3 class="text-white text-center mb-4">Travel Inspiration Videos</h3>
+    
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        
+        <div class="col">
+            <div class="card h-100 fade-in">
+                <div class="card-header">Nature & Wilderness</div>
+                <div class="card-body p-0">
+                    <div class="ratio ratio-16x9">
+                        <iframe src="https://www.youtube.com/embed/zcHfETd4UoM" title="Nature Adventure Video" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">Escape the ordinary. Plan your mountain trek now!</div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 fade-in" style="animation-delay: 0.1s;">
+                <div class="card-header">Beach Getaways</div>
+                <div class="card-body p-0">
+                    <div class="ratio ratio-16x9">
+                        <iframe src="https://www.youtube.com/embed/bEGEXocT2n4" title="Beach Paradise Video" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">Find the world's most beautiful white sand beaches.</div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 fade-in" style="animation-delay: 0.2s;">
+                <div class="card-header">History & Heritage</div>
+                <div class="card-body p-0">
+                    <div class="ratio ratio-16x9">
+                        <iframe src="https://www.youtube.com/embed/n-J5UN2cAgs" title="History & Heritage Video" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">Uncover ancient wonders in our recommended historical cities.</div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="text-white text-center mt-5 mb-4">Exclusive Travel Deals</h3>
+    
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card bg-warning text-dark text-center fade-in" style="animation-delay: 0.3s;">
+                <div class="card-body">
+                    <h4 class="card-title">FLIGHT DEAL ALERT!</h4>
+                    <p class="card-text">Save 30% on all domestic flights booked this week. Use code **TRIP30**.</p>
+                    <a href="{{ url_for('bookings') }}" class="btn btn-dark">Search Flights</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-info text-white text-center fade-in" style="animation-delay: 0.4s;">
+                <div class="card-body">
+                    <h4 class="card-title">LUXURY HOTEL UPGRADE</h4>
+                    <p class="card-text">Book 3 nights, get a free suite upgrade at select 5-star resorts worldwide.</p>
+                    <a href="{{ url_for('bookings') }}" class="btn btn-light">Find Hotels</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

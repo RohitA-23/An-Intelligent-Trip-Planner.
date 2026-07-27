@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Packing List - {{ data.details.destination }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="fas fa-suitcase-rolling"></i> {{ data.details.destination }}</h1>
+            <p class="text-muted">
+                <i class="fas fa-calendar-alt"></i> {{ data.details.start_date }} to {{ data.details.end_date }} 
+                <span class="badge bg-secondary">{{ data.details.days }} days</span>
+                <span class="badge bg-info">{{ data.details.trip_type|title }}</span>
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('export_packing_list', list_id=data.details.id) }}" 
+               class="btn btn-outline-secondary">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </a>
+            <a href="{{ url_for('packing_lists') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Weather Info Card -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center">
+                            {% if data.details.weather_type == 'hot' %}
+                                <i class="fas fa-sun fa-3x text-warning"></i>
+                                <h5 class="mt-2">Hot & Sunny</h5>
+                            {% elif data.details.weather_type == 'cold' %}
+                                <i class="fas fa-snowflake fa-3x text-info"></i>
+                                <h5 class="mt-2">Cold</h5>
+                            {% elif data.details.weather_type == 'rainy' %}
+                                <i class="fas fa-cloud-rain fa-3x text-primary"></i>
+                                <h5 class="mt-2">Rainy</h5>
+                            {% else %}
+                                <i class="fas fa-cloud-sun fa-3x text-secondary"></i>
+                                <h5 class="mt-2">{{ data.details.weather_type|title }}</h5>
+                            {% endif %}
+                            <p class="mb-0"><strong>{{ data.details.temperature_range }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h4><i class="fas fa-tasks"></i> Packing Progress</h4>
+                            <div class="progress mb-2" style="height: 30px;">
+                                {% set progress = data.progress_percent|int %}
+                                <div class="progress-bar {% if progress == 100 %}bg-success{% elif progress > 50 %}bg-info{% else %}bg-warning{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ progress }}%;" 
+                                     aria-valuenow="{{ progress }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ progress }}%
+                                </div>
+                            </div>
+                            <p class="mb-0">{{ data.checked_items }} of {{ data.total_items }} items packed</p>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            {% if days_until >= 0 %}
+                                <div class="alert {% if days_until <= 2 %}alert-danger{% elif days_until <= 7 %}alert-warning{% else %}alert-info{% endif %} mb-0">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                    <h5 class="mt-2">
+                                        {% if days_until == 0 %}
+                                            TODAY!
+                                        {% elif days_until == 1 %}
+                                            TOMORROW!
+                                        {% else %}
+                                            {{ days_until }} Days
+                                        {% endif %}
+                                    </h5>
+                                    <small>Until departure</small>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-secondary mb-0">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                    <h5 class="mt-2">Completed</h5>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Custom Item Button -->
+    <div class="mb-3">
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addItemModal">
+            <i class="fas fa-plus-circle"></i> Add Custom Item
+        </button>
+    </div>
+
+    <!-- Packing List Items by Category -->
+    {% for category in categories %}
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-{% if category == 'Clothing' %}tshirt{% elif category == 'Toiletries' %}pump-soap{% elif category == 'Documents' %}passport{% elif category == 'Electronics' %}plug{% elif category == 'Beach Gear' %}umbrella-beach{% elif category == 'Adventure Gear' %}hiking{% else %}box{% endif %}"></i>
+                {{ category }}
+                <span class="badge bg-light text-dark float-end">
+                    {{ data.items_by_category[category]|selectattr('is_checked', 'equalto', 1)|list|length }} / {{ data.items_by_category[category]|length }}
+                </span>
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+                {% for item in data.items_by_category[category] %}
+                <li class="list-group-item {% if item.is_checked %}list-group-item-success{% endif %}" 
+                    id="item-{{ item.id }}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="form-check flex-grow-1">
+                            <input class="form-check-input item-checkbox" 
+                                   type="checkbox" 
+                                   {% if item.is_checked %}checked{% endif %}
+                                   data-item-id="{{ item.id }}"
+                                   id="check-{{ item.id }}">
+                            <label class="form-check-label {% if item.is_checked %}text-decoration-line-through{% endif %}" 
+                                   for="check-{{ item.id }}"
+                                   id="label-{{ item.id }}">
+                                {% if item.is_essential %}<span class="badge bg-danger">⭐ Essential</span>{% endif %}
+                                <strong>{{ item.item_name }}</strong>
+                                {% if item.quantity > 1 %}<span class="badge bg-secondary">x{{ item.quantity }}</span>{% endif %}
+                                {% if item.notes %}
+                                    <br><small class="text-muted"><i class="fas fa-info-circle"></i> {{ item.notes }}</small>
+                                {% endif %}
+                            </label>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger remove-item-btn" 
+                                data-item-id="{{ item.id }}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Custom Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Add Custom Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addItemForm">
+                    <div class="mb-3">
+                        <label for="itemName" class="form-label">Item Name *</label>
+                        <input type="text" class="form-control" id="itemName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="itemCategory" class="form-label">Category *</label>
+                        <select class="form-select" id="itemCategory" required>
+                            {% for category in categories %}
+                            <option value="{{ category }}">{{ category }}</option>
+                            {% endfor %}
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="itemQuantity" class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="itemQuantity" value="1" min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label for="itemNotes" class="form-label">Notes (optional)</label>
+                        <textarea class="form-control" id="itemNotes" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveItemBtn">
+                    <i class="fas fa-save"></i> Add Item
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.list-group-item {
+    transition: all 0.3s ease;
+}
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+.form-check-input {
+    width: 1.5em;
+    height: 1.5em;
+    cursor: pointer;
+}
+</style>
+
+<script>
+// Toggle item checked status
+document.querySelectorAll('.item-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const itemId = this.dataset.itemId;
+        const label = document.getElementById('label-' + itemId);
+        const listItem = document.getElementById('item-' + itemId);
+        
+        fetch(`/api/toggle_item/${itemId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                if (this.checked) {
+                    label.classList.add('text-decoration-line-through');
+                    listItem.classList.add('list-group-item-success');
+                } else {
+                    label.classList.remove('text-decoration-line-through');
+                    listItem.classList.remove('list-group-item-success');
+                }
+                // Reload to update progress
+                setTimeout(() => location.reload(), 500);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            this.checked = !this.checked; // Revert on error
+        });
+    });
+});
+
+// Add custom item
+document.getElementById('saveItemBtn').addEventListener('click', function() {
+    const itemName = document.getElementById('itemName').value;
+    const category = document.getElementById('itemCategory').value;
+    const quantity = document.getElementById('itemQuantity').value;
+    const notes = document.getElementById('itemNotes').value;
+    
+    if (!itemName) {
+        alert('Please enter an item name');
+        return;
+    }
+    
+    fetch(`/api/add_custom_item/{{ data.details.id }}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            item_name: itemName,
+            category: category,
+            quantity: parseInt(quantity),
+            notes: notes
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload(); // Reload to show new item
+        } else {
+            alert('Error adding item');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding item');
+    });
+});
+
+// Remove item
+document.querySelectorAll('.remove-item-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        if (!confirm('Remove this item from the packing list?')) {
+            return;
+        }
+        
+        const itemId = this.dataset.itemId;
+        
+        fetch(`/api/remove_item/${itemId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload(); // Reload to update list
+            } else {
+                alert('Error removing item');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error removing item');
+        });
+    });
+});
+</script>
+{% endblock %}

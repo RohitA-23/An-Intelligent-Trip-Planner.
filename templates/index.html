@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- Hero Section with Image Slider -->
+<section class="hero-section parallax">
+    <div class="slider">
+        <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073&auto=format&fit=crop');">
+            <div class="hero-text">
+                <h1>Welcome to Intelligent Trip Planning Assistant</h1>
+                <p>Your one-stop solution for personalized travel adventures.</p>
+                <a href="{% if current_user.is_authenticated %}{{ url_for('dashboard') }}{% else %}{{ url_for('login') }}{% endif %}" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1519046904884-53103b34b206?q=80&w=2070&auto=format&fit=crop');">
+            <div class="hero-text">
+                <h1>Explore Stunning Destinations</h1>
+                <p>Discover personalized travel plans tailored to your preferences.</p>
+                <a href="{{ url_for('suggest_destinations') }}" class="btn btn-primary">Find Your Trip</a>
+            </div>
+        </div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1469854523086-cc02fe5d7200?q=80&w=2121&auto=format&fit=crop');">
+            <div class="hero-text">
+                <h1>Plan Your Perfect Journey</h1>
+                <p>Effortless itineraries, bookings, and budget tracking.</p>
+                <a href="{{ url_for('plan_itinerary') }}" class="btn btn-primary">Plan Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Inline JavaScript for Slider -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+        });
+    }
+
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % slides.length;
+        showSlide(currentSlide);
+    }
+
+    // Auto-slide every 5 seconds
+    setInterval(nextSlide, 5000);
+
+    // Ensure first slide is visible
+    showSlide(currentSlide);
+});
+</script>
+
+<!-- Inline CSS to complement style.css -->
+<style>
+.slider {
+    position: relative;
+    height: 80vh;
+    overflow: hidden;
+}
+
+.slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+
+.slide.active {
+    opacity: 1;
+}
+
+.hero-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.5);
+    padding: 2rem 3rem;
+    border-radius: 15px;
+}
+
+.hero-text h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.hero-text p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+}
+
+.hero-text .btn-primary {
+    font-size: 1.1rem;
+    padding: 0.8rem 2.5rem;
+}
+
+@media (max-width: 768px) {
+    .hero-text h1 {
+        font-size: 2rem;
+    }
+    .hero-text p {
+        font-size: 1rem;
+    }
+    .slider {
+        height: 60vh;
+    }
+}
+</style>
+{% endblock %}

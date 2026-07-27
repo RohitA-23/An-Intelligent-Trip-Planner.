@@ -1,0 +1,15 @@
+<!-- templates/itinerary.html -->
+{% extends 'base.html' %}
+{% block content %}
+<h2>Your Itinerary</h2>
+{% for day, acts in schedule.items() %}
+<div class="card mb-3">
+    <div class="card-header">Day {{ day }}</div>
+    <ul class="list-group list-group-flush">
+        {% for act in acts %}
+        <li class="list-group-item">{{ act }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endfor %}
+{% endblock %}

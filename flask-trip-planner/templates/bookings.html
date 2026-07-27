@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Booking Deals and Alerts</h2>
+
+{% if search_performed %}
+<div class="card mb-5 fade-in">
+    <div class="card-header">Flight Deals</div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Airline</th>
+                    <th>Route</th>
+                    <th>Duration</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for flight in flights %}
+                <tr>
+                    <td>{{ flight.airline }}</td>
+                    <td>{{ flight.from }} <i class="fas fa-plane"></i> {{ flight.to }}</td>
+                    <td>{{ flight.duration }}</td>
+                    <td><strong class="text-success">${{ flight.price }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card fade-in" style="animation-delay: 0.3s;">
+    <div class="card-header">Hotel Deals</div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Hotel Name</th>
+                    <th>Rating</th>
+                    <th>Price (per night)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hotel in hotels %}
+                <tr>
+                    <td>{{ hotel.hotel }}</td>
+                    <td>
+                        <span class="rating">
+                            {% for i in range(5) %}
+                                {% if hotel.rating >= i + 1 %}
+                                    <i class="fas fa-star"></i>
+                                {% elif hotel.rating > i %}
+                                    <i class="fas fa-star-half-alt"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                        ({{ hotel.rating }})
+                    </td>
+                    <td><strong class="text-success">${{ hotel.price_per_night }}</strong></td>
+                    <td><button class="btn btn-sm btn-outline-primary">View Deal</button></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<div class="booking-deal text-dark text-center fade-in">
+    <h3>Ready to find your deals?</h3>
+    <p>Click the button below to search for simulated flights and hotels.</p>
+    <form method="POST">
+        <button type="submit" class="btn btn-primary btn-lg">Find Deals Now</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
